@@ -17,14 +17,14 @@ body.wood{--bg1:#7a4e2d;--bg2:#3f2616;--panel:#5b3821;--dim:#e2c3a2}
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg2)}
-body{position:fixed;inset:0;color:var(--ink);font-family:system-ui,Roboto,sans-serif;background:linear-gradient(var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-header{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:112px;pointer-events:none}
+body{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);font-family:system-ui,Roboto,sans-serif;background:linear-gradient(var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none}
+header{position:absolute;top:0;top:env(safe-area-inset-top);left:0;right:0;height:112px;pointer-events:none}
 #best{position:absolute;left:18px;top:18px;font-weight:700;font-size:18px;color:var(--accent)}
 #best small{display:block;font-size:12px;font-weight:600;color:var(--dim)}
 #score{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:54px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
 #gear{position:absolute;right:8px;top:8px;width:48px;height:48px;border:0;background:none;color:var(--ink);pointer-events:auto;cursor:pointer}
-.sheet{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,25,.72);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;padding:20px}
+.sheet{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,25,.72);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;padding:20px}
 .sheet.on{opacity:1;visibility:visible}
 .card{width:100%;max-width:340px;max-height:100%;overflow:auto;background:var(--panel);border-radius:22px;padding:24px;text-align:center}
 .card h2{font-size:26px;margin-bottom:14px}
@@ -36,7 +36,7 @@ header{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:112p
 .tog{width:56px;height:32px;border-radius:16px;background:rgba(0,0,0,.35);position:relative}
 .tog::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
 .tog[aria-checked=true]{background:#2fb67f}.tog[aria-checked=true]::after{transform:translateX(24px)}
-.seg{display:flex;gap:6px}.seg button{padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.28);font-size:14px}
+.seg{display:flex}.seg button+button{margin-left:6px}.seg button{padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.28);font-size:14px}
 .seg button[aria-pressed=true]{background:#fff;color:#1b2145;font-weight:700}
 .card .main,.card .alt{display:block;width:100%;height:54px;border-radius:14px;font-weight:700;font-size:18px;margin-top:12px}
 .card .main{background:var(--accent);color:#2a1a00}.card .alt{background:rgba(0,0,0,.28)}
@@ -70,6 +70,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button class="main" id="again">Play again</button>
 </div></div>
 <script>
+addEventListener('error',e=>{let d=document.getElementById('err');if(!d){d=document.createElement('p');d.id='err';d.style.cssText='position:absolute;left:12px;right:12px;bottom:12px;padding:12px;border-radius:10px;background:#7a1f2b;color:#fff;font:14px system-ui;z-index:9';document.body.append(d)}d.textContent='Game error: '+e.message+' (line '+e.lineno+')'});
+</script>
+<script>
 'use strict';
 const $=i=>document.getElementById(i),cv=$('c'),cx=cv.getContext('2d'),N=8,KEY='blockpuzzle.v1';
 const COL=['#ff5d5d','#ff9340','#ffc933','#36c98f','#35bdf0','#5b7cff','#b36bff'];
@@ -98,12 +101,12 @@ function save(){if(!ready)return;
   canSave=ok}
 function openDB(){return new Promise(res=>{const t=setTimeout(()=>res(null),1500);try{const r=indexedDB.open('blockpuzzle',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{clearTimeout(t);res(r.result)};r.onerror=()=>{clearTimeout(t);res(null)}}catch(e){clearTimeout(t);res(null)}})}
-function readDB(){return new Promise(res=>{if(!db)return res(null);try{const r=db.transaction('kv').objectStore('kv').get(KEY);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function readDB(){return new Promise(res=>{if(!db)return res(null);setTimeout(()=>res(null),1500);try{const r=db.transaction('kv').objectStore('kv').get(KEY);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 async function load(){let d=null;const parse=v=>{try{return JSON.parse(v)}catch(e){return null}};
   try{d=parse(localStorage.getItem(KEY))}catch(e){}
   db=await openDB();const e=parse(await readDB());if(e&&(!d||(e.seq||0)>(d.seq||0)))d=e;
   ready=true;if(!d)return false;
-  seq=d.seq||0;best=d.best||0;Object.assign(opt,d.opt);Object.assign(st,d.st);const g=d.g;
+  seq=d.seq||0;best=d.best||0;Object.assign(opt,d.opt);if(!GRID[opt.theme])opt.theme='blue';Object.assign(st,d.st);const g=d.g;
   if(!g||g.dead||!Array.isArray(g.grid)||g.grid.length!==64||!Array.isArray(g.tray)||!g.tray.every(t=>!t||SHAPES[t.s]))return false;
   ({grid,tray,score,combo,miss,dead,newBest}=g);shown=score;return true}
 
@@ -160,7 +163,9 @@ addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.w
 /* ---------- drawing ---------- */
 let W,H,dpr,B={},T={},sprites={},fx=[],parts=[],texts=[],shake=0,drag=null,back=[];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,3);cv.width=W*dpr;cv.height=H*dpr;
+// Some phones report 0x0 while the page is still opening, so use the first real measurement
+const view=()=>{const d=document.documentElement,b=document.body;return[innerWidth||d.clientWidth||b.clientWidth,innerHeight||d.clientHeight||b.clientHeight]};
+function size(){[W,H]=view();if(W<80||H<120){B={};return}dpr=Math.min(devicePixelRatio||1,3);cv.width=W*dpr;cv.height=H*dpr;
   const head=$('score').getBoundingClientRect().bottom+14,s=Math.floor(Math.min(W-24,540,(H-head)*.7)/N)*N,trayH=Math.min(s*.42,H-head-s-12),gap=Math.max(0,H-head-s-trayH);
   B={s,c:s/N,x:Math.round((W-s)/2),y:Math.round(head+gap*.25)};
   T={y:B.y+s+gap*.25,h:trayH,w:s/3,c:Math.min(B.c*.56,trayH/5.2,s/3/5.3)};sprites={};wake()}
@@ -179,7 +184,7 @@ function home(i){const s=SHAPES[tray[i].s];return{x:B.x+T.w*(i+.5)-s.w*T.c/2,y:T
 const ease=t=>1-(1-t)**3;
 let raf=0;function wake(){if(!raf)raf=requestAnimationFrame(frame)}
 function frame(now){
-  raf=0;let busy=false;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  raf=0;if(!(B.s>0&&T.h>0))return;let busy=false;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   if(shown<score){shown+=Math.ceil((score-shown)*.18);$('score').textContent=shown.toLocaleString();busy=true}
   const sh=(now-shake)/260;if(!calm&&sh>=0&&sh<1){cx.translate(Math.sin(sh*28)*5*(1-sh),0);busy=true}
   const[line,cell]=GRID[opt.theme];cx.fillStyle=line;rr(cx,B.x-6,B.y-6,B.s+12,B.s+12,12);cx.fill();
@@ -236,11 +241,17 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{opt.theme=b.data
 $('restart').onclick=()=>{shut();newGame()};$('again').onclick=()=>{$('over').classList.remove('on');newGame()};
 if(!document.documentElement.requestFullscreen)$('fs').hidden=true;
 $('fs').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p)p.catch(()=>{});shut()};
-addEventListener('resize',()=>{if(drag){drag=null}size()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else wake()});
+function refit(){const[w,h]=view();if(w!==W||h!==H||!(B.s>0)){drag=null;size()}else wake()}
+addEventListener('resize',refit);addEventListener('pageshow',refit);addEventListener('focus',refit);
+if(window.visualViewport)visualViewport.addEventListener('resize',refit);
+if(window.ResizeObserver)new ResizeObserver(refit).observe(document.documentElement);
+cv.addEventListener('contextrestored',()=>{sprites={};wake()});
+// Android can silently discard a canvas, so repaint regularly even when nothing moves
+setInterval(()=>{if(!document.hidden)refit()},700);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{sprites={};refit()}});
 
 grid=Array(64).fill(0);tray=[null,null,null];score=0;size();
-load().then(ok=>{if(!ok)newGame();size();save();hud();ui();window.booted=true});
+load().then(ok=>{if(!ok)newGame();size();save();hud();ui();window.booted=true}).catch(e=>{ready=true;newGame();size();ui();window.booted=true});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
