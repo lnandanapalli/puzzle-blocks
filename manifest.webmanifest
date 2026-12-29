@@ -1,14 +1,14 @@
 {
-  "name": "Block Puzzle",
-  "short_name": "Block Puzzle",
-  "description": "Ad-free block puzzle that works offline.",
+  "name": "Puzzle Blocks",
+  "short_name": "Puzzle Blocks",
+  "description": "Ad-free block puzzle with 200 levels and daily challenges. Works offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1c2450",
-  "theme_color": "#2b3674",
+  "background_color": "#20286e",
+  "theme_color": "#3d55b8",
   "icons": [
     {
       "src": "icon-192.png",

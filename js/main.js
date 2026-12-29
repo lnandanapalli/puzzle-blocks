@@ -1,0 +1,10 @@
+import { load, P } from './store.js'; import { $, A } from './core.js'; import { go, look, sheetOpen, screen, nav } from './ui.js'; import * as Bd from './board.js'; import * as G from './game.js'; import * as M from './meta.js'; import { I } from './art.js';
+Object.keys(M.BOOST).forEach(k => { $('b_' + k).innerHTML = I[k] + '<em></em>'; }); $('pauseB').innerHTML = I.pause; $('gCoins').innerHTML = I.coin + '<b></b>';
+Bd.init({ place: G.place, turn: G.turn, cell: G.smash });
+const refit = () => { if (screen() === 'game') G.fit(); }; let lw = 0, lh = 0;
+const watch = () => { const w = $('app').clientWidth, h = $('app').clientHeight; if (w !== lw || h !== lh || (screen() === 'game' && !(Bd.B.s > 0))) { lw = w; lh = h; refit(); } };
+['resize', 'pageshow', 'focus', 'orientationchange'].forEach(e => window.addEventListener(e, watch)); if (window.visualViewport) window.visualViewport.addEventListener('resize', watch); setInterval(watch, 700);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { Bd.flush(); if (screen() === 'home' && !sheetOpen()) go('home'); } });
+load().then(() => { look(); M.missions(); M.check(); go('home'); window.booted = true; $('boot').className = 'gone'; setTimeout(() => { if (screen() === 'home' && !sheetOpen() && P.st.games + P.st.days > 0 && M.loginReady()) A.login(); }, 700); if (document.fonts && document.fonts.load) document.fonts.load('30px Lilita').then(() => Bd.wake()); setInterval(() => { if (screen() !== 'game' && !document.hidden) nav(); }, 30000); });
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
